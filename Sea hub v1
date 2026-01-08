@@ -1,0 +1,232 @@
+-- SEA HUB MOBILE TOTAL ARRASTÁVEL | By Ectors
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+
+-- VARIÁVEIS
+local fpsVar = {value=true}
+local miraVar = {value=true}
+local lagVar = {value=false}
+local teamVar = {value=true}
+local teamColorVar = {value=true}
+local espVar = {value=true}
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "SeaHubMobileArrastavel"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- HUB FRAME PAI
+local hubFrame = Instance.new("Frame", gui)
+hubFrame.Size = UDim2.fromOffset(300,570)
+hubFrame.Position = UDim2.fromOffset(50,100)
+hubFrame.BackgroundTransparency = 1
+
+-- BARRA
+local bar = Instance.new("Frame", hubFrame)
+bar.Size = UDim2.fromOffset(300,50)
+bar.Position = UDim2.fromOffset(0,0)
+bar.BackgroundColor3 = Color3.fromRGB(30,30,80)
+Instance.new("UICorner", bar).CornerRadius = UDim.new(0,12)
+
+local title = Instance.new("TextLabel", bar)
+title.Size = UDim2.fromScale(0.8,1)
+title.Position = UDim2.fromOffset(10,0)
+title.BackgroundTransparency = 1
+title.Text = "Sea Hub Final"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 20
+title.TextColor3 = Color3.fromRGB(0,255,255)
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+local toggleBtn = Instance.new("TextButton", bar)
+toggleBtn.Size = UDim2.fromOffset(30,30)
+toggleBtn.Position = UDim2.fromOffset(260,10)
+toggleBtn.Text = "+"
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.TextSize = 18
+toggleBtn.TextColor3 = Color3.fromRGB(255,255,255)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(80,50,150)
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0,6)
+
+-- PAINEL
+local panel = Instance.new("Frame", hubFrame)
+panel.Size = UDim2.fromOffset(300,520)
+panel.Position = UDim2.fromOffset(0,55)
+panel.BackgroundColor3 = Color3.fromRGB(40,40,90)
+panel.Visible = false
+Instance.new("UICorner", panel).CornerRadius = UDim.new(0,12)
+
+-- TOGGLE PANEL
+toggleBtn.MouseButton1Click:Connect(function()
+	panel.Visible = not panel.Visible
+	toggleBtn.Text = panel.Visible and "x" or "+"
+end)
+
+-- FUNÇÃO BOTÕES
+local function criarBotao(nome,posY,corAtivo,corInativo,variavel)
+	local btn = Instance.new("TextButton", panel)
+	btn.Size = UDim2.fromOffset(260,30)
+	btn.Position = UDim2.fromOffset(20,posY)
+	btn.Text = nome..": ON"
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 16
+	btn.TextColor3 = Color3.fromRGB(255,255,255)
+	btn.BackgroundColor3 = corAtivo
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0,8)
+	btn.MouseButton1Click:Connect(function()
+		variavel.value = not variavel.value
+		btn.Text = nome..(variavel.value and ": ON" or ": OFF")
+		btn.BackgroundColor3 = variavel.value and corAtivo or corInativo
+	end)
+	return btn
+end
+
+-- BOTÕES
+local fpsBtn = criarBotao("FPS",50,Color3.fromRGB(50,150,250),Color3.fromRGB(80,80,120),fpsVar)
+local miraBtn = criarBotao("Mira",100,Color3.fromRGB(50,250,100),Color3.fromRGB(80,80,120),miraVar)
+local lagBtn = criarBotao("Reduzir Lag",150,Color3.fromRGB(250,150,50),Color3.fromRGB(80,80,120),lagVar)
+local teamBtn = criarBotao("Team System",200,Color3.fromRGB(250,50,50),Color3.fromRGB(80,80,120),teamVar)
+local teamColorBtn = criarBotao("Mira por Time",250,Color3.fromRGB(200,50,250),Color3.fromRGB(80,80,120),teamColorVar)
+local espBtn = criarBotao("ESP",300,Color3.fromRGB(50,255,255),Color3.fromRGB(80,80,120),espVar)
+
+-- FPS LABEL
+local fpsLabel = Instance.new("TextLabel", panel)
+fpsLabel.Size = UDim2.new(1,-20,0,25)
+fpsLabel.Position = UDim2.fromOffset(10,10)
+fpsLabel.BackgroundTransparency = 1
+fpsLabel.Text = "FPS: 0"
+fpsLabel.Font = Enum.Font.Gotham
+fpsLabel.TextSize = 14
+fpsLabel.TextColor3 = Color3.fromRGB(255,255,255)
+
+-- CRIADO POR
+local creditos = Instance.new("TextLabel", panel)
+creditos.Size = UDim2.fromOffset(280,20)
+creditos.Position = UDim2.fromOffset(10,490)
+creditos.BackgroundTransparency = 1
+creditos.Text = "Criado por Ectors"
+creditos.Font = Enum.Font.GothamBold
+creditos.TextSize = 14
+creditos.TextColor3 = Color3.fromRGB(0,255,255)
+creditos.TextXAlignment = Enum.TextXAlignment.Right
+
+-- MIRA
+local circle = Drawing.new("Circle")
+circle.Radius = 30
+circle.Thickness = 2
+circle.Filled = false
+circle.Visible = miraVar.value
+
+-- ESP
+local playersESP = {}
+local function updatePlayersESP()
+	for _, plr in pairs(Players:GetPlayers()) do
+		if plr ~= player and not playersESP[plr] then
+			local box = Drawing.new("Square")
+			box.Color = Color3.fromRGB(255,0,0)
+			box.Thickness = 2
+			box.Filled = false
+			playersESP[plr] = box
+		end
+	end
+end
+Players.PlayerAdded:Connect(updatePlayersESP)
+Players.PlayerRemoving:Connect(function(plr)
+	if playersESP[plr] then
+		playersESP[plr]:Remove()
+		playersESP[plr] = nil
+	end
+end)
+updatePlayersESP()
+
+-- TEAM COLOR
+local function getTeamColor(plr)
+	if teamVar.value and teamColorVar.value and plr.Team then
+		if plr.Team == player.Team then
+			return Color3.fromRGB(0,255,0)
+		else
+			return Color3.fromRGB(255,0,0)
+		end
+	end
+	return Color3.fromRGB(255,255,255)
+end
+
+-- HUB + PAINEL TOTALMENTE ARRASTÁVEL MOBILE
+local dragging = false
+local dragStartPos = nil
+local hubStartPos = nil
+
+local function startDrag(input)
+	if input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStartPos = input.Position
+		hubStartPos = hubFrame.Position
+	end
+end
+
+local function moveDrag(input)
+	if dragging and input.UserInputType == Enum.UserInputType.Touch then
+		local delta = input.Position - dragStartPos
+		hubFrame.Position = hubStartPos + UDim2.fromOffset(delta.X, delta.Y)
+	end
+end
+
+local function endDrag(input)
+	if input.UserInputType == Enum.UserInputType.Touch then
+		dragging = false
+	end
+end
+
+-- Conectar toque
+bar.InputBegan:Connect(startDrag)
+panel.InputBegan:Connect(startDrag)
+bar.InputChanged:Connect(moveDrag)
+panel.InputChanged:Connect(moveDrag)
+bar.InputEnded:Connect(endDrag)
+panel.InputEnded:Connect(endDrag)
+
+-- RENDER
+local frames,last = 0,tick()
+RunService.RenderStepped:Connect(function()
+	local vp = workspace.CurrentCamera.ViewportSize
+	circle.Position = Vector2.new(vp.X/2,vp.Y/2)
+	circle.Visible = miraVar.value
+	circle.Color = getTeamColor(player)
+
+	-- ESP
+	if espVar.value then
+		for plr, box in pairs(playersESP) do
+			if plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+				local pos, onScreen = workspace.CurrentCamera:WorldToViewportPoint(plr.Character.HumanoidRootPart.Position)
+				box.Position = Vector2.new(pos.X-15,pos.Y-30)
+				box.Size = Vector2.new(30,60)
+				box.Color = getTeamColor(plr)
+				box.Visible = onScreen
+			else
+				box.Visible = false
+			end
+		end
+	end
+
+	-- FPS
+	if fpsVar.value then
+		frames+=1
+		if tick()-last>=1 then
+			fpsLabel.Text = "FPS: "..frames
+			frames=0
+			last=tick()
+		end
+	end
+
+	-- Reduz lag
+	if lagVar.value then
+		Lighting.GlobalShadows = false
+		Lighting.FogEnd = 9e9
+		Lighting.Brightness = 1
+		Lighting.OutdoorAmbient = Color3.new(0.7,0.7,0.7)
+	end
+end)
